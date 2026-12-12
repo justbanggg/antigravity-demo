@@ -1,6 +1,6 @@
 # Presenter prompts
 
-## Build, about 12 minutes
+## Build — 9-minute session
 
 Start with an empty exercise folder and the supplied fictional `data/snacks.json`, `AGENTS.md`, and verification skill. The finished checkpoint is for fallback. This reference implementation was built and tested in Codex; generating it live in Antigravity is a separate rehearsal.
 
@@ -21,7 +21,7 @@ reload, and report the evidence and any remaining failures.
 
 Ask the audience what the agent should clarify. Suggested decision: should Surprise me select a random item within the active category? Yes. Comment on the plan if it proposes a database or puts a server key in browser code.
 
-## Ship, about 10 minutes including explanation
+## Ship and connect — 9-minute session
 
 ```text
 /plan
@@ -31,8 +31,10 @@ snack-quest runtime service account. Build with Cloud Build and Artifact Registr
 Instrument Node before Express loads. Use Datadog serverless-init, JSON logs,
 and service=snack-quest, env=devfest, version=the commit SHA. Read the current
 official Cloud Run and Datadog docs. Inject DD_API_KEY from the existing
-Secret Manager secret, never print it. Keep the service authenticated and
-use gcloud run services proxy for the browser. Explain IAM prerequisites,
+Secret Manager secret, never print it. Keep the explicitly public demo service public. Add the existing browser RUM
+configuration and self-hosted Replay assets. Trace only same-origin /get.
+Keep server secrets out of browser configuration and wait for RUM readiness
+before the initial fetch. Verify browser resource → backend trace → matching log. Explain IAM prerequisites,
 cost controls and rollback. Show the deployment plan and commands for review.
 Then deploy the approved baseline and prove /api/health and every /get category
 work. Generate requests and verify correlated logs and multiple APM traces.
@@ -54,14 +56,16 @@ For a reliable stage transition, use `lab3-bug`. The requested intentional defec
 ## Diagnose with Datadog MCP
 
 ```text
-Use Datadog MCP to investigate service:snack-quest env:devfest during the
-last 15 minutes. Check the actual deployment versions and request volume.
-Find /get failures in logs, correlate them with APM, and show at least three
-distinct trace IDs: healthy warm, failing cold, and another failing category.
-Compare the cache span and error stack. Use aggregates for error counts
-and latency, then inspect representative full traces. Separate observations
-from hypotheses and cite Datadog links. Explain the root cause before editing.
-Do not include secrets or unrelated customer telemetry.
+Use Datadog MCP for Snack Quest in devfest during the last 15 minutes.
+Start with a failed RUM /get resource in application 86367e39-c320-4389-be58-972ccdd108de.
+Follow its trace ID into backend APM and the matching log. Verify the browser
+span ID equals the backend parent ID, and match the log's trace/request IDs.
+Compare healthy Savory and two failing cold categories. Inspect root request
+and cache spans, error code CATALOG_CACHE_MISS, error stack and source line.
+Return linked RUM event, Replay session, trace and log evidence, exact IDs,
+versions and time window. Use aggregates for totals and trace samples to
+explain individual requests. Separate observations from hypotheses. Explain
+the cause before editing. Do not expose secrets or unrelated telemetry.
 ```
 
 ## Fix with a PR, Datadog flag and monitors
