@@ -13,7 +13,7 @@ fi
 gcloud run deploy snack-quest --project="$PROJECT_ID" --region="$REGION" --source=. "${DEPLOY_ARGS[@]}" \
  --service-account="snack-quest@${PROJECT_ID}.iam.gserviceaccount.com" \
  --set-secrets="DD_API_KEY=snack-quest-dd-api-key:${DD_SECRET_VERSION}" \
- --update-env-vars="DEMO_STATE=${DEMO_STATE:-baseline},DD_SERVICE=snack-quest,DD_ENV=devfest,DD_VERSION=${VERSION},DD_SITE=${DD_SITE},DD_LOGS_ENABLED=true,DD_LOGS_INJECTION=true,DD_SOURCE=nodejs,DD_TRACE_SAMPLE_RATE=1${RUM_ENV}" \
+ --update-env-vars="DEMO_STATE=${DEMO_STATE:-baseline},DD_FEATURE_FLAGS_ENABLED=false,DD_SERVICE=snack-quest,DD_ENV=devfest,DD_VERSION=${VERSION},DD_SITE=${DD_SITE},DD_LOGS_ENABLED=true,DD_LOGS_INJECTION=true,DD_SOURCE=nodejs,DD_TRACE_SAMPLE_RATE=1${RUM_ENV}" \
  --labels="service=snack-quest" --allow-unauthenticated --max-instances=2 --min-instances=1 \
  --memory=512Mi --cpu=1 --no-cpu-throttling --timeout=30
 gcloud run services describe snack-quest --project="$PROJECT_ID" --region="$REGION" --format='value(status.url)'
