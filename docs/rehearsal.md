@@ -8,7 +8,7 @@ This is a 60-minute guided demo with three short exercises. Use the working repa
 | --- | --- |
 | Intentional failure | https://snack-quest-327183898205.asia-southeast1.run.app/ |
 | Working repair checkpoint | https://repair---snack-quest-n4ow3sy4fq-as.a.run.app/ |
-| Reviewed repair PR, open and unmerged | https://github.com/justbanggg/antigravity-demo/pull/1 |
+| Prepared advanced repair PR, open and unmerged | https://github.com/justbanggg/antigravity-demo/pull/1 |
 | Native presentation | https://docs.google.com/presentation/d/1UgfYrA90x5_qGyPPa6mxCrW7RYeHmZR4-jvkSbbnYmA/edit |
 
 Cloud project `mcse-sandbox`, region `asia-southeast1`, service `snack-quest`. Main traffic is on broken revision `snack-quest-00012-rol`, code version `2f63938`. The repair tag serves `snack-quest-00014-lah`, code version `9b105d9`. Both are public. The deploy script preserves existing environment variables and explicitly permits public invocation for this isolated demo.
@@ -35,7 +35,13 @@ Verified at 04:18 HCMC on 13 December (21:18 UTC on 12 December):
 
 Use those fixed windows for saved evidence. For a fresh last-15-minute investigation, reload the public app, click Savory, Sweet and Drinks, then allow ingestion time. Match IDs, rather than merely comparing timestamps. Clock skew can affect the visual alignment of browser and backend spans.
 
-## On-stage investigation, five minutes
+## Core Fix story — reproduce, investigate, fix, verify
+
+Use two short prompts from docs/prompts.md. Review the diagnosis before asking for the code change. Demonstrate a first-request regression test, all four filters and a successful linked backend request. Skip flag setup and monitor creation. Show one existing error alert only if time allows.
+
+The prepared PR #1 is an older advanced checkpoint that also includes flag code. It is not output from the new short prompt. In the main session, review its catalog correction and regression tests only. The ordinary browser repair checkpoint uses the safe baseline; use the regression test to prove the optimized missing-entry path.
+
+## On-stage investigation
 
 1. Open the main URL. Read the visible error code, category and request ID.
 2. Click Savory, then Sweet and Drinks. Confirm one healthy and multiple failing requests.
@@ -45,7 +51,7 @@ Use those fixed windows for saved evidence. For a fresh last-15-minute investiga
 6. Return to the RUM session and open Replay. Explain the user action and visible failure.
 7. Give Antigravity the diagnosis prompt below. Compare observations before editing.
 
-## Flag and recovery
+## Optional advanced follow-up — flag and recovery
 
 Boolean server flag `get-optimization-v2`, ID `544e9230-e35a-462f-bc26-f74c9f351e5c`, environment **DevFest Workshop** (`devfest`). Default false. Only synthetic targeting key `canary` receives true. On the repair revision, flag off/unavailable selects the safe uncached baseline; canary true selects the repaired cache. The ordinary browser UI uses control/baseline. A query parameter does not change the cohort: use the `x-demo-cohort: canary` request header or the traffic script.
 
@@ -56,16 +62,16 @@ npm run traffic -- https://repair---snack-quest-n4ow3sy4fq-as.a.run.app 3
 
 Verified latest deployment: all four categories returned 200 for control/baseline and canary/optimized (`TARGETING_MATCH`). All 10 local tests pass. The deliberate bug remains active at the main URL. The PR is open and unmerged. Turning off the flag only controls the repaired revision; it cannot repair the deliberately broken revision.
 
-## Monitors and permissions
+## Optional operational resources and permissions
 
 - [Error monitor 353925786](https://bang.datadoghq.com/monitors/353925786): more than two `/get` error logs in five minutes. It includes all demo revisions. Intentional broken traffic can keep it Alert while the repair is healthy. Stop broken traffic or scope the review to the repair version; allow the window and evaluation delay before claiming recovery.
 - [Latency monitor 353926001](https://bang.datadoghq.com/monitors/353926001): service p95 request latency above 500 ms over five minutes. The simulated 60 ms catalog load is a teaching delay, not a production benchmark or SLO.
 - Verify traffic is still arriving. A quiet error monitor alone does not prove health. No external recipients are configured.
 
-MCP supplied the read investigation. This chat's connector lacks monitor/flag write actions; those resources were created through the authorized Datadog API. Rehearse the actual Antigravity account's plugin, OAuth, `core`, `rum`, `apm`, `alerting`, `feature-flags` toolsets and write permissions before claiming a live MCP write. GitHub access is separate.
+MCP supplied the read investigation. This chat's connector lacks monitor/flag write actions; those resources were created through the authorized Datadog API. The core demo needs Datadog read access via `core`, `rum` and `apm`; GitHub access handles the PR. Optional monitor/flag writes require their own toolsets and permissions. Do not claim an unavailable live MCP write. GitHub access is separate.
 
 ## Presenter preflight and cleanup
 
-Rehearse Antigravity generation once, review the plan policy, open the app/RUM/Replay/trace/log/PR/monitor tabs, and verify both URLs. Use prepared checkpoints if generation or deployment exceeds its timebox. The deck has spoken notes, actions, expected results, transitions and fallbacks on all 30 slides.
+Rehearse Antigravity generation once, review the plan policy, open the app/RUM/Replay/trace/log/PR tabs (the prepared error monitor is optional), and verify both URLs. Use prepared checkpoints if generation or deployment exceeds its timebox. The deck has spoken notes, actions, expected results, transitions and fallbacks on all 30 content slides.
 
 Runtime identity `snack-quest@mcse-sandbox.iam.gserviceaccount.com` reads only the dedicated telemetry secret; the administration key is not mounted or granted to runtime. After the workshop, reduce minimum instances/always-allocated CPU or remove the isolated service, and retire demo monitors/retention as appropriate. The current warm-instance setup incurs cloud cost.
