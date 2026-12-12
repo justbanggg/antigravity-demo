@@ -1,0 +1,83 @@
+# Snack Quest
+
+A small DevFest app for **Build → Ship → Fix with Antigravity and Datadog**. Pick a snack category, then click **Surprise me**. The catalog and prices are fictional demo data. The 60 ms catalog delay simulates I/O, not a database benchmark.
+
+## Run locally
+
+Use Node.js 22 or later.
+
+```sh
+npm ci
+npm test
+DD_TRACE_ENABLED=false npm start
+```
+
+Open http://localhost:8080. No Gemini key, database, or Datadog account is needed for the local build track. To send local APM data, run a Datadog Agent separately and enable tracing. Logs on stdout alone are not automatically shipped to Datadog on a laptop.
+
+## Workshop checkpoints
+
+| Branch | Behavior | Purpose |
+| --- | --- | --- |
+| `main`, `lab1-done` | Safe catalog lookup on every request | Working build |
+| `lab3-bug` | Cache optimization assumes every category is warm | Savory returns 200. Sweet, drinks, and all return 500 |
+| `lab3-done` | Repaired optimization behind `get-optimization-v2` | Flag off or unavailable uses safe baseline. Flag on handles cold and warm cache |
+
+Stop the running server before switching branches, run `npm ci`, then restart. Warm state belongs to one process and disappears on restart or a new Cloud Run instance. The bug branch deliberately has only warm-path coverage. The fix PR adds cold-cache, equality, flag, and HTTP regression tests without removing assertions.
+
+## Antigravity prompts
+
+Read [docs/prompts.md](docs/prompts.md). Keep `AGENTS.md` short. Use `/plan /grill-me` when you want an interview and a plan to review. Run the `verify-snack` skill after changes. Review the actual diff and test output. End the repair session with `/learn` and review the proposed rule before saving it.
+
+## Deploy to Google Cloud
+
+Target: `mcse-sandbox`, proposed region: `asia-southeast1`. One private Cloud Run service serves the UI and API. `gcloud run deploy --source=.` builds the supplied Dockerfile with Cloud Build and stores the container in Artifact Registry. Datadog `serverless-init` wraps Node and sends JSON logs and APM traces. Datadog flag configuration loads separately into the server SDK.
+
+An administrator/deployer must first enable Cloud Run, Cloud Build, Artifact Registry, Secret Manager, and IAM APIs, and have the required source-deployment roles. Create a dedicated `snack-quest` runtime service account. Grant it Secret Manager Secret Accessor **on the single demo secret**, not the whole project. Store a Datadog ingest API key in `snack-quest-dd-api-key` using the Google Cloud console or secure stdin. Never put it in this repo, a prompt, a slide, or a command argument. No Datadog application key belongs in the app.
+
+```sh
+export PROJECT_ID=mcse-sandbox REGION=asia-southeast1
+export DD_SITE=datadoghq.com  # Replace with the site of your actual organization
+export DD_SECRET_VERSION=1   # Use the numeric version you created
+bash scripts/deploy.sh
+gcloud run services proxy snack-quest --project=mcse-sandbox --region=asia-southeast1 --port=8081
+```
+
+Open http://localhost:8081. The service remains authenticated. For remote traffic, set `DEMO_ID_TOKEN` from `gcloud auth print-identity-token`; the traffic script sends it as an authorization header and never prints it. Alternatively generate traffic through the local proxy, which needs no token in the script.
+
+The demo keeps one instance warm and CPU allocated for telemetry and flag polling, with a maximum of two instances. This incurs cloud cost while running. After the workshop, scale minimum instances to zero or remove this isolated demo service. The Dockerfile uses Datadog's supported major `serverless-init:1` tag. Pin a tested image digest for an immutable production deployment.
+
+## Datadog setup
+
+1. Install the official Datadog Antigravity plugin from Marketplace, or run `agy plugin install datadog@antigravity-plugins-partners`.
+2. Run `/ddsetup`, choose the site that matches your account, restart `datadog-antigravity`, and complete OAuth sign-in.
+3. Use `/ddtoolsets` for `core`, `apm`, `alerting`, and `feature-flags`. Restart after configuration changes. CLI has text tool results. MCP Apps render interactive views in the Antigravity App on supported versions.
+4. Verify read access to logs/traces and write access to monitors/flags. Missing write tools can reflect organization MCP Write Access, `mcp_write`, underlying product permissions, selected toolsets, or OAuth scopes. GitHub PR creation requires GitHub access separately.
+5. On `lab3-done`, create a Boolean flag **key** `get-optimization-v2`, enable Server distribution, configure environment `devfest`, and keep the default false. Target `targetingKey=canary` to true first. The traffic generator supplies only the synthetic cohorts `control` and `canary`. The browser uses control. To show flag-on in the browser, briefly roll out to control after verification or use a separate synthetic cohort tool.
+
+The real server uses `dd-trace` 6.28.0 and OpenFeature 1.23.0. It evaluates flags locally after fetching configuration from Datadog. Provider delay or failure returns the safe false value. `FEATURE_FLAGS_MODE=local LOCAL_FLAG_ENABLED=true` is an explicitly labeled local rehearsal override and the server rejects it on Cloud Run.
+
+## Produce and inspect multiple traces
+
+```sh
+npm run traffic -- http://localhost:8081 10
+```
+
+This produces 80 requests: four categories × two synthetic cohorts × ten rounds. Scope every query to `service:snack-quest env:devfest`, the actual version, and the exact rehearsal time window. Show at least three distinct trace IDs: healthy warm savory on the bug revision, failing cold sweet on the bug revision, and recovered cold sweet on the fix revision. Also compare a warm optimized trace. Trace IDs must come from live data, never from diagrams or invented examples.
+
+JSON logs include request ID, category, cohort, result, status, and duration. Pino receives Datadog trace correlation fields while tracing is active. APM includes `snack.select`, `catalog.cache` and simulated `catalog.load` spans. This is a single-service trace with internal spans, not a distributed microservices demo. The SDK instruments HTTP and Express automatically, but explicit spans explain the cache work.
+
+Use `service:snack-quest env:devfest @route:"/get" @status:500` in Logs, then pivot by `dd.trace_id`. Use `service:snack-quest env:devfest resource_name:"GET /get" status:error` in Trace Explorer; confirm the live root resource field first. `DD_TRACE_SAMPLE_RATE=1` controls SDK sampling for this small demo. Ingestion and retention settings can still affect searchability. Cloud Run logs visible in Google Cloud do not prove Datadog ingested or indexed them.
+
+## Monitors and safe rollout
+
+See [datadog/README.md](datadog/README.md) for monitor definitions, checks, and a deliberate alert/recovery rehearsal. A quiet monitor alone does not prove safety. Generate traffic, test response correctness, compare cohorts and latency, and verify both alert and recovery. Flag off selects the known-good baseline on the fix revision. Rolling back to the bug revision would restore the defect, so use the earlier baseline revision for a deployment rollback.
+
+## Sources
+
+Official docs checked December 13, 2026:
+
+- [Antigravity planning](https://antigravity.google/docs/plan/), [design interview](https://antigravity.google/docs/commands/grill-me/), [learning](https://antigravity.google/docs/commands/learn/)
+- [Rules](https://antigravity.google/docs/rules/), [skills](https://antigravity.google/docs/skills/), [context](https://antigravity.google/docs/learn/context-and-tokens/), [model choice](https://antigravity.google/docs/models/)
+- [Datadog MCP setup](https://docs.datadoghq.com/mcp_server/setup/), [toolsets](https://docs.datadoghq.com/mcp_server/tools/)
+- [Cloud Run Node instrumentation](https://docs.datadoghq.com/serverless/google_cloud_run/containers/in_container/nodejs/), [Node feature flags](https://docs.datadoghq.com/feature_flags/server/nodejs/)
+- [Cloud Run source deployments](https://docs.cloud.google.com/run/docs/deploying-source-code), [service identity](https://docs.cloud.google.com/run/docs/securing/service-identity), [secrets](https://docs.cloud.google.com/run/docs/configuring/services/secrets)

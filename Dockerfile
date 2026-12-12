@@ -1,0 +1,10 @@
+FROM node:22-bookworm-slim
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY --from=datadog/serverless-init:1 /datadog-init /app/datadog-init
+COPY . .
+ENV NODE_ENV=production PORT=8080 DD_SERVICE=snack-quest DD_ENV=devfest DD_LOGS_ENABLED=true DD_LOGS_INJECTION=true DD_SOURCE=nodejs DD_TRACE_SAMPLE_RATE=1
+EXPOSE 8080
+ENTRYPOINT ["/app/datadog-init"]
+CMD ["node","src/server.cjs"]

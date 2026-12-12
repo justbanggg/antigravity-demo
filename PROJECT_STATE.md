@@ -1,0 +1,1 @@
+Workshop demo. Start at lab1-done (baseline). Deploy lab3-bug only to the demo environment. Fix branch lab3-done gates repaired cache under get-optimization-v2 with safe baseline fallback. No cloud deployment or live Datadog evidence has been verified yet.

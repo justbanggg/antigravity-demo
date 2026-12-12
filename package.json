@@ -1,0 +1,19 @@
+{
+  "name": "snack-quest",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.cjs",
+    "test": "DD_TRACE_ENABLED=false node --test test/*.test.cjs",
+    "traffic": "node scripts/traffic.cjs"
+  },
+  "dependencies": {
+    "dd-trace": "6.28.0",
+    "@openfeature/server-sdk": "1.23.0",
+    "express": "5.2.1",
+    "pino": "10.1.0"
+  }
+}

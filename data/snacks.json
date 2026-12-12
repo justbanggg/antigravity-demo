@@ -1,0 +1,50 @@
+[
+  {
+    "id": "banh-mi",
+    "name": "Bánh mì",
+    "emoji": "🥖",
+    "category": "savory",
+    "description": "A crisp baguette for your next coding sprint.",
+    "price": 30000
+  },
+  {
+    "id": "goi-cuon",
+    "name": "Gỏi cuốn",
+    "emoji": "🥬",
+    "category": "savory",
+    "description": "Fresh rolls, fresh perspective.",
+    "price": 35000
+  },
+  {
+    "id": "banh-trang",
+    "name": "Bánh tráng trộn",
+    "emoji": "🌶️",
+    "category": "savory",
+    "description": "A little heat for your debugging break.",
+    "price": 25000
+  },
+  {
+    "id": "che",
+    "name": "Chè",
+    "emoji": "🍨",
+    "category": "sweet",
+    "description": "A colorful reward for shipping.",
+    "price": 25000
+  },
+  {
+    "id": "coconut",
+    "name": "Coconut ice cream",
+    "emoji": "🥥",
+    "category": "sweet",
+    "description": "Cool down after a hot deploy.",
+    "price": 35000
+  },
+  {
+    "id": "coffee",
+    "name": "Cà phê sữa đá",
+    "emoji": "🧋",
+    "category": "drinks",
+    "description": "The classic companion for a code review.",
+    "price": 30000
+  }
+]
