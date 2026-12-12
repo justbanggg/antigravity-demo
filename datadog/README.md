@@ -1,13 +1,17 @@
-# Demo monitors and rollout
+# Datadog setup for the simplified Fix demo
 
-Live resources and verified trace links are in [docs/rehearsal.md](../docs/rehearsal.md). These thresholds are workshop guardrails, not production SLOs.
+The core demo uses RUM, Session Replay, backend traces and correlated JSON logs. It uses no feature flags or cohorts. In Antigravity enable `core`, `rum` and `apm`, verify read access, and use GitHub access separately for the PR. Interactive MCP App views require the Antigravity App and compatible tools; CLI/IDE clients return text.
 
-1. **Error count:** [monitor 353925786](https://bang.datadoghq.com/monitors/353925786) alerts on more than 2 failed `/get` requests in 5 minutes. This absolute count triggers with the small demo load; it does not mean a 2% error rate. The exact validated query is in `get-errors.json`.
-2. **Latency:** [monitor 353926001](https://bang.datadoghq.com/monitors/353926001) uses `avg(last_5m):p95:trace.express.request{service:snack-quest,env:devfest} > 0.5`. The APM distribution is measured in seconds. This is a service-level guardrail, not an endpoint-only SLO. The fixture intentionally adds 60 ms I/O; calibrate for real workloads and cold starts.
-3. **Traffic presence:** check completed requests and telemetry while the bounded generator runs. No permanent low-traffic alert was created for this intentionally idle service. Missing telemetry is not proof of health.
+## One prepared error alert
 
-Both monitors were validated and created with no external notification recipients. The deliberate bug triggered the error monitor. To repeat: send at least three cold requests to the authenticated broken revision, inspect Alert, then send successful traffic to the repair and verify recovery after the old errors and evaluation delay pass. Excluding matching logs from indexes can prevent the log monitor from evaluating them.
+[Monitor 353925786](https://bang.datadoghq.com/monitors/353925786) watches more than **2 `/get` error logs in 5 minutes** on `service:snack-quest env:devfest @demo_state:repair`. This is a small-demo count, not an error percentage or a production threshold. The definition is in `get-errors.json`. Deployment sets `DEMO_STATE=repair`, and the logger writes `demo_state` on every record. Intentional bug traffic is excluded.
 
-Use Datadog MCP toolsets `core,apm,alerting,feature-flags`. Write access also needs organization MCP Write Access, `mcp_write`, product permissions and OAuth scopes. The connector available during this build had read-only monitor/flag access; creation used Datadog's API. Discover actual tools before promising an MCP write demo. Saving a JSON monitor definition alone does not create a resource.
+No recipients are configured. Verify successful requests are arriving too: a zero error count alone does not prove the app is working. Allow the five-minute window and evaluation delay. There is no automatic rollback.
 
-Flag `get-optimization-v2` in environment `devfest` is default false and targets only synthetic `canary` to true. Compare control and canary, check response equality, and exercise the real flag off switch. Flag off selects the known-good baseline on the repair revision. A monitor catches a failure; it cannot guarantee the service will never break.
+The older latency monitor 353926001 is outside this workshop flow. Its description is updated to remove the obsolete flag instructions. Do not demonstrate it or add alerting/feature-flags toolsets for the core session.
+
+## Correlation checklist
+
+Open a failed browser `/get` resource → View trace → matching log. Match the trace and request IDs, then compare healthy Savory and failing Sweet/Drinks requests. On the repaired URL, first and repeated requests must return the correct cards and 200 responses, with a cache-load span on a cold entry and a cache hit afterward. Browser Session Replay remains enabled with masked inputs. Keep the API/application keys server-side.
+
+The connected Datadog tools provide reads. Monitor updates use the authorized Datadog API through the administration secret in Secret Manager; they are not claimed as live MCP writes. Rehearse the Antigravity connection before presenting.
