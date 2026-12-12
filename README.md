@@ -66,7 +66,7 @@ This produces 80 requests: four categories × two synthetic cohorts × ten round
 
 JSON logs include request ID, category, cohort, result, status, and duration. Pino receives Datadog trace correlation fields while tracing is active. APM includes `snack.select`, `catalog.cache` and simulated `catalog.load` spans. This is a single-service trace with internal spans, not a distributed microservices demo. The SDK instruments HTTP and Express automatically, but explicit spans explain the cache work.
 
-Use `service:snack-quest env:devfest @route:"/get" @status:500` in Logs, then pivot by `dd.trace_id`. Use `service:snack-quest env:devfest resource_name:"GET /get" status:error` in Trace Explorer; confirm the live root resource field first. `DD_TRACE_SAMPLE_RATE=1` controls SDK sampling for this small demo. Ingestion and retention settings can still affect searchability. Cloud Run logs visible in Google Cloud do not prove Datadog ingested or indexed them.
+Use `service:snack-quest env:devfest @route:"/get" status:error` in Logs, then pivot by `dd.trace_id`. Use `service:snack-quest env:devfest resource_name:"GET /get" status:error` in Trace Explorer; confirm the live root resource field first. `DD_TRACE_SAMPLE_RATE=1` controls SDK sampling for this small demo. Ingestion and retention settings can still affect searchability. Cloud Run logs visible in Google Cloud do not prove Datadog ingested or indexed them.
 
 ## Monitors and safe rollout
 
