@@ -10,7 +10,7 @@ Build Snack Quest, a fun snack picker for DevFest HCMC. Read @AGENTS.md
 and @data/snacks.json. Use Node.js 22, Express, and plain HTML/CSS/JS.
 Serve a responsive page with category buttons, snack cards, and Surprise me.
 GET /get?category=all|savory|sweet|drinks returns the matching fictional snacks.
-Invalid categories return 400. Add /healthz. Keep the JSON file immutable.
+Invalid categories return 400. Add /api/health. Keep the JSON file immutable.
 Use accessible buttons, a visible loading state, and a helpful request error.
 No database, authentication system, Gemini API, or paid external API.
 First propose files, API contract, edge cases, tests, and browser verification.
@@ -34,7 +34,7 @@ official Cloud Run and Datadog docs. Inject DD_API_KEY from the existing
 Secret Manager secret, never print it. Keep the service authenticated and
 use gcloud run services proxy for the browser. Explain IAM prerequisites,
 cost controls and rollback. Show the deployment plan and commands for review.
-Then deploy the approved baseline and prove /healthz and every /get category
+Then deploy the approved baseline and prove /api/health and every /get category
 work. Generate requests and verify correlated logs and multiple APM traces.
 ```
 
