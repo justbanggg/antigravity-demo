@@ -2,31 +2,37 @@
 
 ## Build — 9-minute session
 
-Use the portable prompt below in a fresh exercise folder. It creates its own catalog and generated food-photo assets, so no pre-existing `data/snacks.json`, `AGENTS.md` or verification skill is required. It uses the cream/orange photo-card direction inspected at `http://127.0.0.1:3000/`. Exact images can vary between agents. The workshop keeps `all`, `savory`, `sweet` and `drinks` for compatibility with the later cache and Datadog exercises.
+Snack Quest helps people choose a snack or drink: browse photo cards, filter the menu, or let **Surprise me** highlight a random visible item. The prompt below defines that user journey before implementation details and asks the agent to create the catalog and generated photos.
 
-In Antigravity, optionally invoke `/plan /grill-me` before the prompt. In Codex, paste the plain-language prompt as written. The planning/review instruction is already inside it.
+The workshop colors explain four prompting roles: **blue = goal and behavior**, **amber = inputs and visual direction**, **red = constraints**, **green = plan and proof**. This is our teaching key, based on [Antigravity’s prompting guide](https://antigravity.google/docs/learn/prompting/). Plan review, a small scope, incremental changes and real browser checks support the guided vibe-coding workflow.
+
+Paste the plain-language prompt into either Antigravity or Codex. In Antigravity, optionally invoke `/plan /grill-me` first. Read and approve the plan before implementation.
 
 ```text
-Build Snack Quest, a polished snack-discovery web app. This prompt must work in an empty project: create the sample data and image assets yourself. If this folder already contains code or project instructions, inspect and reuse them without overwriting unrelated work. Do not assume any starter files exist.
+GOAL AND USER EXPERIENCE
+Build Snack Quest, a responsive web app that helps people choose a snack or drink for their next break. Users browse appetizing photo cards, narrow the menu by category, or let “Surprise me” choose for them.
 
-First propose a short implementation plan, API contract, edge cases and verification checks. Ask only about decisions that would materially change the result. Wait for my review before implementation.
+Show each snack's name, photo, country, short description, category and tags. Add All, Savory, Sweet and Drinks filters with item counts. Selecting a filter updates the visible cards and count. “Surprise me” randomly selects and visibly highlights one currently visible card. Repeated selections are allowed. For example, after selecting Sweet, show only the three sweet items; Surprise me must always highlight one of those three, never a savory snack or drink.
 
-After approval:
+INPUTS AND VISUAL DIRECTION
+Create nine fictional catalog items yourself: three savory snacks, three sweet snacks and three drinks. Create any missing data and assets. Inspect existing project instructions and reuse relevant code while preserving unrelated work.
 
-1. Use Node.js 22, Express and plain HTML/CSS/JavaScript. Create a fictional catalog in data/snacks.json with nine items: three savory snacks, three sweet snacks and three drinks. Include name, country, short description, category, tags and a local image path. Invent reasonable demo content. Keep the catalog immutable during requests. Start with a simple uncached lookup.
+Generate a food photo for each item using your image-generation tool, save the actual files under public/images, and reference them from the catalog. Use consistent landscape crops, soft natural daylight, neutral ceramics and a warm kitchen/linen setting. If image generation is unavailable, tell me before substituting other assets. The app should serve these static local photos without generating images at runtime.
 
-2. Use your image-generation tool to generate appetizing food photos for the catalog. Save actual generated image files under public/images and connect them to the cards. Use a cohesive style: soft natural daylight, neutral ceramics, linen or a warm kitchen setting, landscape crops, no text or watermarks. Generate these assets during development; the running app should serve static local files and need no AI API key. Do not substitute emoji, gradients or remote image links. If image generation is unavailable, say so before choosing an alternative.
+Use a warm cream background, burnt-orange buttons, a large “Snack Quest” heading, a small “Global Pantry Explorer” label, and rounded white cards with generous spacing and subtle borders. Use three columns on desktop, two on tablet and one on mobile. Include useful image alt text and keyboard-accessible controls.
 
-3. Design a warm cream page with a large “Snack Quest” heading, a small “Global Pantry Explorer” label, burnt-orange actions and rounded white snack cards. Use generous spacing, subtle borders/shadows, category badges and tags. Show three card columns on desktop, two on tablet and one on mobile. Photos should have consistent proportions and useful alt text.
+CONSTRAINTS
+Use Node.js 22, Express and plain HTML/CSS/JavaScript. Keep the source catalog immutable and start with a simple uncached lookup. GET /get?category=all|savory|sweet|drinks returns JSON containing items and a server-generated requestId. Invalid categories return 400. Add /api/health. Listen on process.env.PORT, defaulting to 3000 locally. Keep this a small app without a database, login system or runtime AI API. Add loading, empty and request-error states with a retry action.
 
-4. Add All, Savory, Sweet and Drinks filter buttons with counts. “Surprise me” must select and visibly highlight a random item from the active category. Include loading, empty and request-error states with a retry action. Keep the controls accessible by keyboard.
+PLAN AND PROOF
+Before implementation, ask only essential clarifying questions, propose the files, API contract and acceptance checks, and wait for my review. After approval, build in small steps and check each step before continuing. Add meaningful tests, run npm test, and fix failures without weakening the checks.
 
-5. Serve GET /get?category=all|savory|sweet|drinks, returning JSON with items and a server-generated requestId. Invalid categories return 400. Add /api/health. Listen on process.env.PORT, defaulting to 3000 locally. No database, login system or runtime paid API is needed.
-
-6. Add meaningful API/filter tests and an npm test command. Run them, then verify the real browser: every filter, counts, Surprise me staying within its category, loaded photos, reload and mobile layout. Report actual results, any remaining failures and the working local URL. If creating a new project, add a short AGENTS.md with the run/test commands and a focused verification skill.
+Verify in the real browser: All shows 9 items, each category shows 3, filter counts match, Surprise me stays within the active category, every generated photo loads, reload works, and desktop/mobile layouts and error/retry states work. Review the diff and report the actual test/browser results, any remaining failures and the working local URL.
 ```
 
-Ask the audience to add one acceptance check before approving the plan. Useful checks: every card loads its generated photo, and Surprise me stays inside the selected category. Generating image assets is part of the build, rather than an app runtime feature. Use the prepared checkpoint if generation exceeds the timebox; it demonstrates the same API/interaction principles with a different visual treatment.
+During the two-minute exercise, improve one requirement or acceptance check. Then demonstrate those same requirements: All = 9, each category = 3, and Surprise me stays inside the active category. Inspect photo loading, test output, error/retry states, reload and mobile. Use the prepared checkpoint if generation exceeds the timebox; its visual treatment may differ.
+
+Sources: [Antigravity prompting](https://antigravity.google/docs/learn/prompting/), [verification](https://antigravity.google/docs/learn/verification-and-guardrails/), [CLI workflow](https://antigravity.google/docs/cli/best-practices/), and [Lovable’s product-first planning guidance](https://docs.lovable.dev/tips-tricks/chatgpt-app).
 
 ## Ship and connect — 7-minute session
 
