@@ -6,9 +6,11 @@ Snack Quest helps people choose a snack or drink: browse photo cards, filter the
 
 The workshop colors explain four prompting roles: **blue = goal and behavior**, **amber = inputs and visual direction**, **red = constraints**, **green = plan and proof**. This is our teaching key, based on [Antigravity’s prompting guide](https://antigravity.google/docs/learn/prompting/). Plan review, a small scope, incremental changes and real browser checks support the guided vibe-coding workflow.
 
-Paste the plain-language prompt into either Antigravity or Codex. In Antigravity, optionally invoke `/plan /grill-me` first. Read and approve the plan before implementation.
+Paste the plain-language prompt into either Antigravity or Codex. In Antigravity, start with `/plan /grill-me` as shown below. In other coding agents, omit that command line and use the plain-language body. Read and approve the plan before implementation.
 
 ```text
+/plan /grill-me
+
 GOAL AND USER EXPERIENCE
 Build Snack Quest, a responsive web app that helps people choose a snack or drink for their next break. Users browse appetizing photo cards, narrow the menu by category, or let “Surprise me” choose for them.
 
