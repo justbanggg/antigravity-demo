@@ -17,7 +17,10 @@ function makeApp() {
     const category=typeof req.query.category==='string'?req.query.category:'all';
     if (!valid.has(category)) return res.status(400).json({error:'Invalid category',requestId});
     const cohort=req.get('x-demo-cohort')==='canary'?'canary':'control';
+    req.snackContext={requestId,category,cohort};
     const span=tracer.scope().active();
+    const traceId=span?.context().toTraceId();
+    span?.setTag('request.id',requestId);
     span?.setTag('resource.name','GET /get');
     span?.setTag('snack.category',category);span?.setTag('demo.cohort',cohort);
     try {
@@ -25,11 +28,13 @@ function makeApp() {
       span?.setTag('get.variant',result.variant);span?.setTag('feature_flag.get_optimization_v2',result.variant==='optimized');
       const durationMs=+(performance.now()-started).toFixed(2);
       logger.info({request_id:requestId,route:'/get',category,cohort,variant:result.variant,flag_source:result.flagSource,status:200,duration_ms:durationMs},'Snack selection completed');
-      res.set('Cache-Control','no-store').json({...result,requestId,durationMs});
+      res.set('Cache-Control','no-store').json({...result,requestId,traceId,durationMs});
     } catch(err) {
+      req.snackError=err;
       span?.setTag('error',err);
-      logger.error({err,request_id:requestId,route:'/get',category,cohort,status:500,duration_ms:+(performance.now()-started).toFixed(2)},'Snack selection failed');
-      res.status(500).json({error:'Snack machine jammed. Try another category.',requestId});
+      span?.setTag('error.code',err.code || 'SNACK_REQUEST_FAILED');
+      logger.error({err,error_code:err.code || 'SNACK_REQUEST_FAILED',request_id:requestId,route:'/get',category,cohort,status:500,duration_ms:+(performance.now()-started).toFixed(2)},`GET /get failed: ${err.code || 'SNACK_REQUEST_FAILED'} for category=${category}`);
+      res.status(500).set('Cache-Control','no-store').json({error:'Snack machine jammed. Try another category.',errorCode:err.code || 'SNACK_REQUEST_FAILED',category,requestId,traceId});
     }
   });
   app.use(express.static(path.join(__dirname,'../public')));
