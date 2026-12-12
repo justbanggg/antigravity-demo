@@ -4,11 +4,14 @@ Verified 13 December 2026. This is a prepared reference implementation built and
 
 ## Cloud deployment
 
-- Project `mcse-sandbox`, region `asia-southeast1`, private service `snack-quest`.
+Current presentation starting state: open the main public URL, then click Savory (works) and Sweet/Drinks/All (fail). Use branch `lab3-bug` in Antigravity to implement the repair. The `repair` tag is the prepared recovery checkpoint. Public invocation applies to tag URLs too. The deployment script retains its original private default; preserve public access explicitly when redeploying.
+
+
+- Project `mcse-sandbox`, region `asia-southeast1`, public demo service `snack-quest`.
 - Default service: https://snack-quest-327183898205.asia-southeast1.run.app
 - Intentional bug revision: `snack-quest-00002-xoq`, version `4add27a`; authenticated tag https://broken---snack-quest-n4ow3sy4fq-as.a.run.app
 - Repaired revision: `snack-quest-00004-yaq`, version `59ae08a`; authenticated tag https://repair---snack-quest-n4ow3sy4fq-as.a.run.app
-- Revision four reuses the repaired container and starts a fresh cache for the cold-request rehearsal. Default traffic serves the repair. PR #1 remains open and unmerged.
+- Revision four reuses the repaired container and starts a fresh cache for the cold-request rehearsal. Default traffic now serves the intentional bug so participants can reproduce it at the main URL. The repaired revision remains available under the repair tag. PR #1 remains open and unmerged.
 - Runtime identity `snack-quest@mcse-sandbox.iam.gserviceaccount.com` can read the dedicated ingest secret `snack-quest-dd-api-key`. The separate administration key secret is not mounted or granted to the runtime.
 
 ```sh
