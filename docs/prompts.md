@@ -2,24 +2,31 @@
 
 ## Build — 9-minute session
 
-Start with an empty exercise folder and the supplied fictional `data/snacks.json`, `AGENTS.md`, and verification skill. The finished checkpoint is for fallback. This reference implementation was built and tested in Codex; generating it live in Antigravity is a separate rehearsal.
+Use the portable prompt below in a fresh exercise folder. It creates its own catalog and generated food-photo assets, so no pre-existing `data/snacks.json`, `AGENTS.md` or verification skill is required. It uses the cream/orange photo-card direction inspected at `http://127.0.0.1:3000/`. Exact images can vary between agents. The workshop keeps `all`, `savory`, `sweet` and `drinks` for compatibility with the later cache and Datadog exercises.
+
+In Antigravity, optionally invoke `/plan /grill-me` before the prompt. In Codex, paste the plain-language prompt as written. The planning/review instruction is already inside it.
 
 ```text
-/plan /grill-me
-Build Snack Quest, a fun snack picker for DevFest HCMC. Read @AGENTS.md
-and @data/snacks.json. Use Node.js 22, Express, and plain HTML/CSS/JS.
-Serve a responsive page with category buttons, snack cards, and Surprise me.
-GET /get?category=all|savory|sweet|drinks returns the matching fictional snacks.
-Invalid categories return 400. Add /api/health. Keep the JSON file immutable.
-Use accessible buttons, a visible loading state, and a helpful request error.
-No database, authentication system, Gemini API, or paid external API.
-First propose files, API contract, edge cases, tests, and browser verification.
-Wait for my review. After approval, implement and run npm test. Open the real
-browser at desktop and mobile widths, click every filter and Surprise me,
-reload, and report the evidence and any remaining failures.
+Build Snack Quest, a polished snack-discovery web app. This prompt must work in an empty project: create the sample data and image assets yourself. If this folder already contains code or project instructions, inspect and reuse them without overwriting unrelated work. Do not assume any starter files exist.
+
+First propose a short implementation plan, API contract, edge cases and verification checks. Ask only about decisions that would materially change the result. Wait for my review before implementation.
+
+After approval:
+
+1. Use Node.js 22, Express and plain HTML/CSS/JavaScript. Create a fictional catalog in data/snacks.json with nine items: three savory snacks, three sweet snacks and three drinks. Include name, country, short description, category, tags and a local image path. Invent reasonable demo content. Keep the catalog immutable during requests. Start with a simple uncached lookup.
+
+2. Use your image-generation tool to generate appetizing food photos for the catalog. Save actual generated image files under public/images and connect them to the cards. Use a cohesive style: soft natural daylight, neutral ceramics, linen or a warm kitchen setting, landscape crops, no text or watermarks. Generate these assets during development; the running app should serve static local files and need no AI API key. Do not substitute emoji, gradients or remote image links. If image generation is unavailable, say so before choosing an alternative.
+
+3. Design a warm cream page with a large “Snack Quest” heading, a small “Global Pantry Explorer” label, burnt-orange actions and rounded white snack cards. Use generous spacing, subtle borders/shadows, category badges and tags. Show three card columns on desktop, two on tablet and one on mobile. Photos should have consistent proportions and useful alt text.
+
+4. Add All, Savory, Sweet and Drinks filter buttons with counts. “Surprise me” must select and visibly highlight a random item from the active category. Include loading, empty and request-error states with a retry action. Keep the controls accessible by keyboard.
+
+5. Serve GET /get?category=all|savory|sweet|drinks, returning JSON with items and a server-generated requestId. Invalid categories return 400. Add /api/health. Listen on process.env.PORT, defaulting to 3000 locally. No database, login system or runtime paid API is needed.
+
+6. Add meaningful API/filter tests and an npm test command. Run them, then verify the real browser: every filter, counts, Surprise me staying within its category, loaded photos, reload and mobile layout. Report actual results, any remaining failures and the working local URL. If creating a new project, add a short AGENTS.md with the run/test commands and a focused verification skill.
 ```
 
-Ask the audience what the agent should clarify. Suggested decision: should Surprise me select a random item within the active category? Yes. Comment on the plan if it proposes a database or puts a server key in browser code.
+Ask the audience to add one acceptance check before approving the plan. Useful checks: every card loads its generated photo, and Surprise me stays inside the selected category. Generating image assets is part of the build, rather than an app runtime feature. Use the prepared checkpoint if generation exceeds the timebox; it demonstrates the same API/interaction principles with a different visual treatment.
 
 ## Ship and connect — 7-minute session
 
