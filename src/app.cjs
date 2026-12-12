@@ -3,9 +3,12 @@ const express=require('express');
 const path=require('node:path');
 const {randomUUID}=require('node:crypto');
 const select=require('./selection.cjs');
+const {browserConfigScript}=require('./rum.cjs');
 const valid=new Set(['all','savory','sweet','drinks']);
 function makeApp() {
   const app=express();app.disable('x-powered-by');
+  app.get('/rum-sdk.js',(_req,res)=>res.sendFile(path.join(__dirname,'../node_modules/@datadog/browser-rum/bundle/datadog-rum.js')));
+  app.get('/rum-config.js',(_req,res)=>res.set('Cache-Control','no-store').type('application/javascript').send(browserConfigScript()));
   app.get(['/healthz','/api/health'],(_req,res)=>res.json({status:'ok'}));
   app.get('/get',async(req,res)=>{
     const requestId=randomUUID();const started=performance.now();
