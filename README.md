@@ -2,6 +2,8 @@
 
 A small DevFest app for **Build → Ship → Fix with Antigravity and Datadog**. Pick a snack category, then click **Surprise me**. The catalog and prices are fictional demo data. The 60 ms catalog delay simulates I/O, not a database benchmark.
 
+See [docs/rehearsal.md](docs/rehearsal.md) for the deployed demo, live Datadog resources, verified trace links and final rehearsal checks. The fix PR remains open.
+
 ## Run locally
 
 Use Node.js 22 or later.
@@ -30,7 +32,7 @@ Read [docs/prompts.md](docs/prompts.md). Keep `AGENTS.md` short. Use `/plan /gri
 
 ## Deploy to Google Cloud
 
-Target: `mcse-sandbox`, proposed region: `asia-southeast1`. One private Cloud Run service serves the UI and API. `gcloud run deploy --source=.` builds the supplied Dockerfile with Cloud Build and stores the container in Artifact Registry. Datadog `serverless-init` wraps Node and sends JSON logs and APM traces. Datadog flag configuration loads separately into the server SDK.
+Target: `mcse-sandbox`, region: `asia-southeast1`. One private Cloud Run service serves the UI and API. `gcloud run deploy --source=.` builds the supplied Dockerfile with Cloud Build and stores the container in Artifact Registry. Datadog `serverless-init` wraps Node and sends JSON logs and APM traces. Datadog flag configuration loads separately into the server SDK.
 
 An administrator/deployer must first enable Cloud Run, Cloud Build, Artifact Registry, Secret Manager, and IAM APIs, and have the required source-deployment roles. Create a dedicated `snack-quest` runtime service account. Grant it Secret Manager Secret Accessor **on the single demo secret**, not the whole project. Store a Datadog ingest API key in `snack-quest-dd-api-key` using the Google Cloud console or secure stdin. Never put it in this repo, a prompt, a slide, or a command argument. No Datadog application key belongs in the app.
 
