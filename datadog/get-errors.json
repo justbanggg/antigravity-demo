@@ -1,8 +1,20 @@
 {
   "name": "[DevFest] Snack Quest /get errors",
   "type": "log alert",
-  "query": "logs(\"service:snack-quest env:devfest @route:\\\"/get\\\" @status:500\").index(\"*\").rollup(\"count\").last(\"5m\") > 2",
+  "query": "logs(\"service:snack-quest env:devfest @route:\\\"/get\\\" status:error\").index(\"*\").rollup(\"count\").last(\"5m\") > 2",
   "message": "Investigate /get errors using correlated logs and APM. On an approved fix revision, disable get-optimization-v2 to select the safe baseline. For deployment rollback use lab1-done, not lab3-bug. Demo only. No external notification recipient configured.",
-  "tags": ["service:snack-quest", "env:devfest", "demo:devfest-2026"],
-  "options": {"thresholds": {"critical": 2}, "include_tags": true, "notify_no_data": false, "enable_logs_sample": true, "require_full_window": false}
+  "tags": [
+    "service:snack-quest",
+    "env:devfest",
+    "demo:devfest-2026"
+  ],
+  "options": {
+    "thresholds": {
+      "critical": 2
+    },
+    "include_tags": true,
+    "notify_no_data": false,
+    "enable_logs_sample": true,
+    "require_full_window": false
+  }
 }
