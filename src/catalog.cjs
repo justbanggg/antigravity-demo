@@ -11,7 +11,7 @@ async function loadCatalog() {
 async function baseline(category) {
   const all=await loadCatalog();return all.filter(s=>category==='all'||s.category===category).map(s=>({...s}));
 }
-async function buggy(category) {
+async function cached(category) {
   return tracer.trace('catalog.cache',{tags:{'cache.hit':cache.has(category)}},()=>{
     // Lab regression: assumes every category was prewarmed.
     if (!cache.has(category)) {
@@ -23,11 +23,4 @@ async function buggy(category) {
     return cache.get(category).map(s=>({...s}));
   });
 }
-async function optimized(category) {
-  return tracer.trace('catalog.cache',{tags:{'cache.hit':cache.has(category)}},async()=>{
-    let items=cache.get(category);
-    if (!items) {items=(await loadCatalog()).filter(s=>category==='all'||s.category===category);cache.set(category,items);}
-    return items.map(s=>({...s}));
-  });
-}
-module.exports={baseline,buggy,optimized,cache};
+module.exports={baseline,cached,cache};
