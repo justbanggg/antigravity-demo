@@ -6,7 +6,7 @@ const select=require('./selection.cjs');
 const valid=new Set(['all','savory','sweet','drinks']);
 function makeApp() {
   const app=express();app.disable('x-powered-by');
-  app.get('/healthz',(_req,res)=>res.json({status:'ok'}));
+  app.get(['/healthz','/api/health'],(_req,res)=>res.json({status:'ok'}));
   app.get('/get',async(req,res)=>{
     const requestId=randomUUID();const started=performance.now();
     const category=typeof req.query.category==='string'?req.query.category:'all';
