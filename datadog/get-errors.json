@@ -1,12 +1,13 @@
 {
-  "name": "[DevFest] Snack Quest /get errors",
+  "name": "[DevFest] Snack Quest repaired /get errors",
   "type": "log alert",
-  "query": "logs(\"service:snack-quest env:devfest @route:\\\"/get\\\" status:error\").index(\"*\").rollup(\"count\").last(\"5m\") > 2",
-  "message": "Investigate /get errors using correlated logs and APM. On an approved fix revision, disable get-optimization-v2 to select the safe baseline. For deployment rollback use lab1-done, not lab3-bug. Demo only. No external notification recipient configured.",
+  "query": "logs(\"service:snack-quest env:devfest @demo_state:repair @route:\\\"/get\\\" status:error\").index(\"*\").rollup(\"count\").last(\"5m\") > 2",
+  "message": "More than two /get error logs in five minutes on the repaired demo. Open the matching trace and log, inspect the request ID and version, and compare with successful requests. Roll back a deployed regression to the known-good lab1-done revision after review. Deliberate broken demo traffic is excluded. No external notification recipients.",
   "tags": [
     "service:snack-quest",
     "env:devfest",
-    "demo:devfest-2026"
+    "demo:devfest-2026",
+    "demo_state:repair"
   ],
   "options": {
     "thresholds": {
