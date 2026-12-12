@@ -1,6 +1,6 @@
 # Presenter preflight — simplified direct repair
 
-60 minutes, 30 slides, three short exercises. Build starts 14:00, Ship 23:00, Fix 30:00. The unused blank slide is replaced with a 90-second /swarm explanation; the /learn slide now uses the white content template. Installed Antigravity App: 2.39.0.
+60 minutes, 30 slides, three short exercises. Build starts 14:00, Ship 23:00, Fix 30:00. Slide 12 is a 90-second map of the featured Antigravity workflows. Slide 28 combines the error alert with /learn; slide 29 recaps the session. Installed Antigravity App: 2.39.0.
 
 ## Open these first
 
@@ -13,11 +13,11 @@
 
 Cloud Run service `snack-quest`, project `mcse-sandbox`, region `asia-southeast1`. Main traffic remains on broken revision `snack-quest-00012-rol`, version `2f63938`. The repair tag serves `snack-quest-00017-kim`, application version `bef1c2b`, with `DEMO_STATE=repair` and `DD_FEATURE_FLAGS_ENABLED=false`. Later repository commits update handoff and default environment settings only. The PR stays open and unmerged; the preview is a prepared demonstration deployment.
 
-## Fresh Fix workspace
-
-Datadog and its MCP App view are working in Antigravity 2.39.0. Start a fresh conversation; the existing troubleshooting chat contains the retired flag-based analysis. Open `/Users/bang.truong/Documents/Codex/2026-12-13/https-docs-google-com-presentation-d-3/outputs/snack-quest-live-demo` (branch `live-demo-start`, based on current lab3-bug; dependencies installed). Keep the generated Build app separate. Use repository justbanggg/antigravity-demo, base lab3-bug; inspect/update PR #1 rather than duplicating it.
-
-## Five-minute rehearsal
+## Fresh Antigravity Fix chat
++
++The existing troubleshooting conversation contains older flag-based deployment advice. Its Datadog MCP App view rendered successfully, so the connection is working. Start a fresh conversation in `/Users/bang.truong/Documents/Codex/2026-12-13/https-docs-google-com-presentation-d-3/outputs/snack-quest-live-demo`, the prepared lab3-bug checkout with dependencies installed. Keep the generated Build app separate. Use repository justbanggg/antigravity-demo and base lab3-bug; inspect or update prepared PR #1 instead of duplicating it.
++
++## Five-minute rehearsal
 
 1. Open the working URL. Click All snacks, Savory, Sweet and Drinks, then Surprise me. The prepared emoji fixture has six cards (3/2/1 by category); the fresh Build prompt requests a different nine-item photo fixture.
 2. Switch to the main URL. All fails immediately; Savory works; Sweet and Drinks fail with `CATALOG_CACHE_MISS` and request IDs.
@@ -56,7 +56,7 @@ Second failing category, Drinks: https://bang.datadoghq.com/apm/trace/1618817945
 
 ## Antigravity-specific points to teach
 
-Reviewable plan/walkthrough artifacts, real browser verification, Rules versus Skills, generated image assets, `/swarm` with separate ownership and a verifier, `/learn`, and MCP Apps versus plain tool results are covered. Swarm is explained, not run live. `/boost` for tightly coupled hard problems, long-running `/teamwork`, remote agents and hooks are follow-up topics; they do not need another demonstration today.
+Reviewable plan/walkthrough artifacts, real browser verification, Rules versus Skills, generated image assets, `/swarm` with separate ownership and a verifier, `/learn`, and MCP Apps versus plain tool results are covered. Slide 12 maps /plan, /grill-me, /goal, /boost, /swarm, /teamwork and /run-workflow to different tasks. The Build prompt starts with /plan /grill-me. Slide 28 captures a reviewed /learn improvement; slide 29 summarizes Build, Ship, Fix and continuous improvement. Only planning and the small direct repair are live demonstrations.
 
 Sources: https://antigravity.google/docs/swarm/ · https://antigravity.google/docs/artifacts/ · https://antigravity.google/docs/browser/ · https://antigravity.google/docs/mcp-apps/ · https://antigravity.google/blog/nano-banana-3/
 
