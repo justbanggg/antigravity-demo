@@ -15,3 +15,13 @@ The older latency monitor 353926001 is outside this workshop flow. Its descripti
 Open a failed browser `/get` resource → View trace → matching log. Match the trace and request IDs, then compare healthy Savory and failing Sweet/Drinks requests. On the repaired URL, first and repeated requests must return the correct cards and 200 responses, with a cache-load span on a cold entry and a cache hit afterward. Browser Session Replay remains enabled with masked inputs. Keep the API/application keys server-side.
 
 The connected Datadog tools provide reads. Monitor updates use the authorized Datadog API through the administration secret in Secret Manager; they are not claimed as live MCP writes. Rehearse the Antigravity connection before presenting.
+
+## Live telemetry visibility — 13 December
++
++Both public URLs were verified in RUM and indexed APM spans. Use backend service `snack-quest`, environment `devfest`, and `@http.host` to distinguish the main and repair hosts. RUM uses application `Snack Quest DevFest` (`86367e39-c320-4389-be58-972ccdd108de`) and browser service `snack-quest-web`; filter `@resource.url_host` for each URL. Use the last 15 minutes and remove stale version filters.
++
++The presenter guide now starts with live-view buttons that recompute the current 15-minute window on every click. Historical evidence links remain labeled as saved proof. RUM requires a real browser visit; API-only load generates backend telemetry but no browser session. The intentional main-app errors remain part of the demo.
++
++The scoped APM retention filter now comes first and retains full traces for `(service:snack-quest OR service:snack-quest-web) env:devfest` at 100%. The RUM application's session/error retention filters now have cross-product APM trace retention enabled at 100%, alongside Replay. These workshop-only rates should be reduced after the event. No application behavior or Cloud Run routing change is required for this visibility correction.
++
++
