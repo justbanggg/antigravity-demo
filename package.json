@@ -11,8 +11,9 @@
     "traffic": "node scripts/traffic.cjs"
   },
   "dependencies": {
-    "dd-trace": "6.28.0",
+    "@datadog/browser-rum": "7.21.0",
     "@openfeature/server-sdk": "1.23.0",
+    "dd-trace": "6.28.0",
     "express": "5.2.1",
     "pino": "10.1.0"
   }
