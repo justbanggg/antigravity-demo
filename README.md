@@ -32,7 +32,7 @@ Read [docs/prompts.md](docs/prompts.md). Keep `AGENTS.md` short. Use `/plan /gri
 
 ## Deploy to Google Cloud
 
-Target: `mcse-sandbox`, region: `asia-southeast1`. One private Cloud Run service serves the UI and API. `gcloud run deploy --source=.` builds the supplied Dockerfile with Cloud Build and stores the container in Artifact Registry. Datadog `serverless-init` wraps Node and sends JSON logs and APM traces. Datadog flag configuration loads separately into the server SDK.
+Target: `mcse-sandbox`, region: `asia-southeast1`. One public demo Cloud Run service serves the UI and API. `gcloud run deploy --source=.` builds the supplied Dockerfile with Cloud Build and stores the container in Artifact Registry. Datadog `serverless-init` wraps Node and sends JSON logs and APM traces. Datadog flag configuration loads separately into the server SDK.
 
 An administrator/deployer must first enable Cloud Run, Cloud Build, Artifact Registry, Secret Manager, and IAM APIs, and have the required source-deployment roles. Create a dedicated `snack-quest` runtime service account. Grant it Secret Manager Secret Accessor **on the single demo secret**, not the whole project. Store a Datadog ingest API key in `snack-quest-dd-api-key` using the Google Cloud console or secure stdin. Never put it in this repo, a prompt, a slide, or a command argument. No Datadog application key belongs in the app.
 
@@ -44,7 +44,7 @@ bash scripts/deploy.sh
 gcloud run services proxy snack-quest --project=mcse-sandbox --region=asia-southeast1 --port=8081
 ```
 
-Open http://localhost:8081. The service remains authenticated. For remote traffic, set `DEMO_ID_TOKEN` from `gcloud auth print-identity-token`; the traffic script sends it as an authorization header and never prints it. Alternatively generate traffic through the local proxy, which needs no token in the script.
+The isolated workshop service is public. Use the deployed URL for RUM correlation; the local proxy is optional for backend-only requests. If adapting this project to a private service, the traffic script supports `DEMO_ID_TOKEN` without printing it.
 
 The demo keeps one instance warm and CPU allocated for telemetry and flag polling, with a maximum of two instances. This incurs cloud cost while running. After the workshop, scale minimum instances to zero or remove this isolated demo service. The Dockerfile uses Datadog's supported major `serverless-init:1` tag. Pin a tested image digest for an immutable production deployment.
 
@@ -52,9 +52,9 @@ The demo keeps one instance warm and CPU allocated for telemetry and flag pollin
 
 1. Install the official Datadog Antigravity plugin from Marketplace, or run `agy plugin install datadog@antigravity-plugins-partners`.
 2. Run `/ddsetup`, choose the site that matches your account, restart `datadog-antigravity`, and complete OAuth sign-in.
-3. Use `/ddtoolsets` for `core`, `apm`, `alerting`, and `feature-flags`. Restart after configuration changes. CLI has text tool results. MCP Apps render interactive views in the Antigravity App on supported versions.
+3. Use `/ddtoolsets` for `core`, `rum`, `apm`, `alerting`, and `feature-flags`. Restart after configuration changes. CLI has text tool results. MCP Apps render interactive views in the Antigravity App on supported versions.
 4. Verify read access to logs/traces and write access to monitors/flags. Missing write tools can reflect organization MCP Write Access, `mcp_write`, underlying product permissions, selected toolsets, or OAuth scopes. GitHub PR creation requires GitHub access separately.
-5. On `lab3-done`, create a Boolean flag **key** `get-optimization-v2`, enable Server distribution, configure environment `devfest`, and keep the default false. Target `targetingKey=canary` to true first. The traffic generator supplies only the synthetic cohorts `control` and `canary`. The browser uses control. To show flag-on in the browser, briefly roll out to control after verification or use a separate synthetic cohort tool.
+5. On `lab3-done`, create a Boolean flag **key** `get-optimization-v2`, enable Server distribution, configure environment `devfest`, and keep the default false. Target `targetingKey=canary` to true first. The traffic generator supplies only the synthetic cohorts `control` and `canary`. The browser uses control. Use `x-demo-cohort: canary` or the supplied traffic script to demonstrate flag-on without changing the default cohort.
 
 The real server uses `dd-trace` 6.28.0 and OpenFeature 1.23.0. It evaluates flags locally after fetching configuration from Datadog. Provider delay or failure returns the safe false value. `FEATURE_FLAGS_MODE=local LOCAL_FLAG_ENABLED=true` is an explicitly labeled local rehearsal override and the server rejects it on Cloud Run.
 
@@ -68,7 +68,7 @@ This produces 80 requests: four categories × two synthetic cohorts × ten round
 
 JSON logs include request ID, category, cohort, result, status, and duration. Pino receives Datadog trace correlation fields while tracing is active. APM includes `snack.select`, `catalog.cache` and simulated `catalog.load` spans. This is a single-service trace with internal spans, not a distributed microservices demo. The SDK instruments HTTP and Express automatically, but explicit spans explain the cache work.
 
-Use `service:snack-quest env:devfest @route:"/get" status:error` in Logs, then pivot by `dd.trace_id`. Use `service:snack-quest env:devfest resource_name:"GET /get" status:error` in Trace Explorer; confirm the live root resource field first. `DD_TRACE_SAMPLE_RATE=1` controls SDK sampling for this small demo. Ingestion and retention settings can still affect searchability. Cloud Run logs visible in Google Cloud do not prove Datadog ingested or indexed them.
+Use `service:snack-quest env:devfest @route:"/get" status:error` in Logs, then open its correlated trace (the processed trace ID appears as `trace_id`). Use `service:snack-quest env:devfest resource_name:"GET /get" status:error` in Trace Explorer; confirm the live root resource field first. `DD_TRACE_SAMPLE_RATE=1` controls SDK sampling for this small demo. Ingestion and retention settings can still affect searchability. Cloud Run logs visible in Google Cloud do not prove Datadog ingested or indexed them.
 
 ## Monitors and safe rollout
 
@@ -93,3 +93,5 @@ The browser service is `snack-quest-web`; backend service is `snack-quest`, both
 In RUM Explorer, find the failed `/get?category=sweet` resource, open its APM trace, then inspect the correlated backend log. Use the resource's actual trace ID; a matching timestamp alone does not prove correlation. A handled HTTP 500 appears as a failed resource and a reported error, not an uncaught JavaScript crash. RUM cannot link the initial HTML document to a backend trace; demonstrate a fetch made after SDK initialization.
 
 The cloud demo is intentionally public. `scripts/deploy.sh` preserves public access and accepts optional RUM environment values. See the presenter guide for the broken and repair URLs.
+
+The initial All fetch waits for RUM readiness. On the bug revision the page, backend root span and error log expose `CATALOG_CACHE_MISS`, category, request ID and stack; the page also links directly to the backend trace and matching log. Verified RUM/Replay evidence and exact time windows are in [docs/rehearsal.md](docs/rehearsal.md).
