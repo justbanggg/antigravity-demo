@@ -15,6 +15,6 @@ test('RUM is optional, exposes only public configuration, and traces only this o
   assert.equal(match('https://snacks.example.evil/get'),false);
   assert.equal(match('https://external.example/get'),false);
   assert.equal(match('/rum-config.js'),false);
-  assert.equal(config.sessionReplaySampleRate,0);
+  assert.equal(config.sessionReplaySampleRate,100);
   assert.equal(config.traceSampleRate,100);
 });

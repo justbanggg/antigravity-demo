@@ -6,7 +6,7 @@ function browserConfigScript(env = process.env) {
     clientToken: env.DD_RUM_CLIENT_TOKEN,
     site: env.DD_SITE || 'datadoghq.com',
     service: 'snack-quest-web', env: env.DD_ENV || 'devfest', version: env.DD_VERSION || 'local',
-    sessionSampleRate: 100, sessionReplaySampleRate: 0, traceSampleRate: 100,
+    sessionSampleRate: 100, sessionReplaySampleRate: 100, traceSampleRate: 100,
     traceContextInjection: 'sampled', trackResources: true,
     trackUserInteractions: true, trackLongTasks: true, defaultPrivacyLevel: 'mask-user-input'
   };
