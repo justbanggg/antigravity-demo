@@ -1,77 +1,61 @@
-# Rehearsed demo — 13 December 2026
+# Presenter preflight — simplified direct repair
 
-## Start here
+60 minutes, 31 slides, three short exercises. Build starts 14:00, Ship 23:00, Fix 30:00. The unused blank slide is replaced with a 90-second /swarm explanation; slide 30 now uses the white content template. Installed Antigravity App: 2.39.0.
 
-This is a 60-minute guided demo with three short exercises. Use the working repair URL for the Build preview, then switch to the main URL for the intentional failure. Antigravity builds the app; the app itself makes no model calls.
+## Open these first
 
-| Purpose | URL / state |
-| --- | --- |
-| Intentional failure | https://snack-quest-327183898205.asia-southeast1.run.app/ |
-| Working repair checkpoint | https://repair---snack-quest-n4ow3sy4fq-as.a.run.app/ |
-| Prepared advanced repair PR, open and unmerged | https://github.com/justbanggg/antigravity-demo/pull/1 |
-| Native presentation | https://docs.google.com/presentation/d/1UgfYrA90x5_qGyPPa6mxCrW7RYeHmZR4-jvkSbbnYmA/edit |
+| Purpose | Link |
+|---|---|
+| Intentional bug | https://snack-quest-327183898205.asia-southeast1.run.app/ |
+| Working repair | https://repair---snack-quest-n4ow3sy4fq-as.a.run.app/ |
+| Tested, unmerged fix PR | https://github.com/justbanggg/antigravity-demo/pull/1 |
+| Repair-only error monitor | https://bang.datadoghq.com/monitors/353925786 |
 
-Cloud project `mcse-sandbox`, region `asia-southeast1`, service `snack-quest`. Main traffic is on broken revision `snack-quest-00012-rol`, code version `2f63938`. The repair tag serves `snack-quest-00014-lah`, code version `9b105d9`. Both are public. The deploy script preserves existing environment variables and explicitly permits public invocation for this isolated demo.
+Cloud Run service `snack-quest`, project `mcse-sandbox`, region `asia-southeast1`. Main traffic remains on broken revision `snack-quest-00012-rol`, version `2f63938`. The repair tag serves `snack-quest-00017-kim`, application version `bef1c2b`, with `DEMO_STATE=repair` and `DD_FEATURE_FLAGS_ENABLED=false`. Later repository commits update handoff and default environment settings only. The PR stays open and unmerged; the preview is a prepared demonstration deployment.
 
-## The obvious bug
+## Five-minute rehearsal
 
-All, Sweet and Drinks return HTTP 500 with `CATALOG_CACHE_MISS`; Savory returns 200 because it was prewarmed. The cache assumes an entry is present instead of loading a missing entry. The explicit `CatalogCacheMissError` makes this teaching fixture visible in the page, RUM error, top backend request span, cache span and structured log. The stack points to `src/catalog.cjs:18:21`. The error panel includes **Open backend trace** and **Find matching log**.
+1. Open the working URL. Click All snacks, Savory, Sweet and Drinks, then Surprise me. The prepared emoji fixture has six cards (3/2/1 by category); the fresh Build prompt requests a different nine-item photo fixture.
+2. Switch to the main URL. All fails immediately; Savory works; Sweet and Drinks fail with `CATALOG_CACHE_MISS` and request IDs.
+3. Open a failed `/get` resource in RUM → View trace → matching log. Use the same trace ID and request ID. Show Replay for that session. The source stack points to the failed cache lookup.
+4. Paste the diagnosis prompt, review its evidence, then paste the short fix prompt. In the prepared PR, show the missing-entry load and regression tests. No flags, cohorts or fallback paths are involved.
+5. Show the failing regression on `lab3-bug`, then all 10 passing checks on `lab3-done`. Open the working preview and its successful trace. Tests prove cold and repeat correctness; a fresh cold browser trace is linked below.
 
-## RUM → trace → log → Replay
+## Datadog connection and scope
 
-RUM application **Snack Quest DevFest**, ID `86367e39-c320-4389-be58-972ccdd108de`. Frontend service `snack-quest-web`, backend `snack-quest`, environment `devfest`. SDK 7.21.0 is self-hosted, including Replay chunks. Browser public configuration contains a client token, never the server API/application keys. Sessions, Replay and tracing are sampled at 100% for this small demo; inputs are masked and no named user identity is set.
+Install Datadog, run `/ddsetup`, restart the MCP server, sign in and enable `core`, `rum`, `apm`. Verify reads before presenting. GitHub PR access is separate. The workshop uses no live Datadog writes. The App can render interactive MCP App views when a tool supports them; CLI/IDE return text. Do not promise a graph before verifying that particular tool.
 
-The initial `/get` fetch now waits for RUM readiness (bounded to three seconds). Only same-origin `/get` requests are allowed for tracing. Do not use the initial HTML navigation or unrelated assets to demonstrate backend correlation. A localhost proxy uses a different browser origin; use the public demo URL for the verified journey.
+The browser self-hosts RUM/Replay SDK 7.21.0. API/application keys stay in Secret Manager; the browser client token is public configuration. Same-origin `/get` fetches carry trace context; initial HTML is not the correlation example. Session/Replay/trace sampling is 100% for this small synthetic demo, with masked inputs and no named user identity. Retention/indexing still affect visibility.
 
-Verified at 04:18 HCMC on 13 December (21:18 UTC on 12 December):
+Monitor 353925786 now filters `service:snack-quest env:devfest @demo_state:repair @route:"/get" status:error` and alerts on more than two errors in five minutes. The logger supplies `demo_state`. Intentional bug traffic is excluded. No notification recipients or automatic rollback are configured. The optional latency monitor 353926001 has no obsolete flag instructions and is outside the talk. The old `get-optimization-v2` flag is disabled in devfest and absent from current code/dependencies. An archive tag preserves the prior implementation.
 
-- [Failed All RUM resource](https://bang.datadoghq.com/rum/explorer?query=%40application.id%3A86367e39-c320-4389-be58-972ccdd108de+%40session.id%3Ab33fcc3d-3639-4938-abb2-8ba0d1402ec0&from_ts=1797110160000&to_ts=1797110400000): HTTP 500, trace `14167492504864314402`.
-- [Backend trace](https://bang.datadoghq.com/apm/trace/14167492504864314402): browser span ID `6485571338732169839` equals backend request parent ID `6485571338732169839`. Root request and cache span have the explicit error and stack.
-- [Matching error log](https://bang.datadoghq.com/logs?query=service%3Asnack-quest+env%3Adevfest+%40request_id%3Ae317042f-6fd8-4349-be82-434cc82e1ca8&from_ts=1797110160000&to_ts=1797110400000): same trace ID; request `e317042f-6fd8-4349-be82-434cc82e1ca8`; category all; code `CATALOG_CACHE_MISS`; version `2f63938`.
-- [Session Replay](https://bang.datadoghq.com/rum/replay/sessions/b33fcc3d-3639-4938-abb2-8ba0d1402ec0): recording is available and opens in the player. Session `b33fcc3d-3639-4938-abb2-8ba0d1402ec0`.
-- [Sweet failure](https://bang.datadoghq.com/apm/trace/18418874213950805279), request `afcf4e77-2b6e-4933-a477-a371994a47ae`, 04:19:38 HCMC.
-- [Drinks failure](https://bang.datadoghq.com/apm/trace/11043165601173295518), request `fccfcef7-e3ba-45d3-8505-1d0ed001593b`, 04:19:41 HCMC. RUM browser span `4240936982865123436` is the backend parent. Same error, distinct request.
-- [Healthy Savory browser trace](https://bang.datadoghq.com/apm/trace/14806969124981831903), from the earlier 04:03 rehearsal: 200, cache hit.
+Monitor changes were made with the authorized Datadog API; MCP was used to verify the evidence. A quiet error alert does not prove health without successful traffic. Deployment rollback uses a known-good baseline revision, never the intentional bug branch.
 
-Use those fixed windows for saved evidence. For a fresh last-15-minute investigation, reload the public app, click Savory, Sweet and Drinks, then allow ingestion time. Match IDs, rather than merely comparing timestamps. Clock skew can affect the visual alignment of browser and backend spans.
+## Verified browser, trace, log and Replay evidence
 
-## Core Fix story — reproduce, investigate, fix, verify
+VERIFIED PREFLIGHT — 13 Dec 2026, 05:42 HCMC
+Broken Sweet: HTTP 500, CATALOG_CACHE_MISS; trace 11165765988993413515; request 30d99aad-8c0a-45f1-9f5f-af756de4708d.
+Broken RUM: https://bang.datadoghq.com/rum/explorer?query=%40application.id%3A86367e39-c320-4389-be58-972ccdd108de+%40session.id%3A94e38357-6927-48ee-814c-7f9a904bd57a&from_ts=1797115065302&to_ts=1797115965302
+Broken trace: https://bang.datadoghq.com/apm/trace/11165765988993413515
+Broken log: https://bang.datadoghq.com/logs?query=service%3Asnack-quest+env%3Adevfest+%40request_id%3A30d99aad-8c0a-45f1-9f5f-af756de4708d&from_ts=1797115065302&to_ts=1797115965302
+Repaired cold All: HTTP 200; cache.hit=0, catalog.load span, no error; trace 7793867120379622056; request eb0e1b6b-8dcf-49e6-942a-b6061c6b84f1.
+Repair RUM: https://bang.datadoghq.com/rum/explorer?query=%40application.id%3A86367e39-c320-4389-be58-972ccdd108de+%40session.id%3Ab7852518-b9ab-411e-92ec-a04ec6ba7389&from_ts=1797115065302&to_ts=1797115965302
+Repair trace: https://bang.datadoghq.com/apm/trace/7793867120379622056
+Repair log: https://bang.datadoghq.com/logs?query=service%3Asnack-quest+env%3Adevfest+%40request_id%3Aeb0e1b6b-8dcf-49e6-942a-b6061c6b84f1&from_ts=1797115065302&to_ts=1797115965302
+Repair Replay: https://bang.datadoghq.com/rum/replay/sessions/b7852518-b9ab-411e-92ec-a04ec6ba7389
+All four browser filters and Surprise me work. No uncaught page errors. Both RUM sessions report Replay available. The repaired log has demo_state=repair and version bef1c2b. The cache loads directly without any flag selection.
 
-Use two short prompts from docs/prompts.md. Review the diagnosis before asking for the code change. Demonstrate a first-request regression test, all four filters and a successful linked backend request. Skip flag setup and monitor creation. Show one existing error alert only if time allows.
 
-The prepared PR #1 is an older advanced checkpoint that also includes flag code. It is not output from the new short prompt. In the main session, review its catalog correction and regression tests only. The ordinary browser repair checkpoint uses the safe baseline; use the regression test to prove the optimized missing-entry path.
+Healthy Savory on the broken revision: https://bang.datadoghq.com/apm/trace/16563392311673554102
 
-## On-stage investigation
+Second failing category, Drinks: https://bang.datadoghq.com/apm/trace/16188179452263525925
 
-1. Open the main URL. Read the visible error code, category and request ID.
-2. Click Savory, then Sweet and Drinks. Confirm one healthy and multiple failing requests.
-3. In RUM Explorer, filter `@application.id:86367e39-c320-4389-be58-972ccdd108de @type:resource @resource.url_path:/get`. Select the current time window. Open a failed resource and follow its trace.
-4. On `GET /get`, show the error stack and `request.id`. On `catalog.cache`, show `cache.hit:0`.
-5. Open the trace's Logs tab or use the page's matching-log link. Match trace ID and request ID. Show the log's `error_code`, `err.stack` and category.
-6. Return to the RUM session and open Replay. Explain the user action and visible failure.
-7. Give Antigravity the diagnosis prompt below. Compare observations before editing.
+## Antigravity-specific points to teach
 
-## Optional advanced follow-up — flag and recovery
+Reviewable plan/walkthrough artifacts, real browser verification, Rules versus Skills, generated image assets, `/swarm` with separate ownership and a verifier, `/learn`, and MCP Apps versus plain tool results are covered. Swarm is explained, not run live. `/boost` for tightly coupled hard problems, long-running `/teamwork`, remote agents and hooks are follow-up topics; they do not need another demonstration today.
 
-Boolean server flag `get-optimization-v2`, ID `544e9230-e35a-462f-bc26-f74c9f351e5c`, environment **DevFest Workshop** (`devfest`). Default false. Only synthetic targeting key `canary` receives true. On the repair revision, flag off/unavailable selects the safe uncached baseline; canary true selects the repaired cache. The ordinary browser UI uses control/baseline. A query parameter does not change the cohort: use the `x-demo-cohort: canary` request header or the traffic script.
+Sources: https://antigravity.google/docs/swarm/ · https://antigravity.google/docs/artifacts/ · https://antigravity.google/docs/browser/ · https://antigravity.google/docs/mcp-apps/ · https://antigravity.google/blog/nano-banana-3/
 
-```sh
-curl -sS 'https://repair---snack-quest-n4ow3sy4fq-as.a.run.app/get?category=sweet' -H 'x-demo-cohort: canary'
-npm run traffic -- https://repair---snack-quest-n4ow3sy4fq-as.a.run.app 3
-```
+## After the session
 
-Verified latest deployment: all four categories returned 200 for control/baseline and canary/optimized (`TARGETING_MATCH`). All 10 local tests pass. The deliberate bug remains active at the main URL. The PR is open and unmerged. Turning off the flag only controls the repaired revision; it cannot repair the deliberately broken revision.
-
-## Optional operational resources and permissions
-
-- [Error monitor 353925786](https://bang.datadoghq.com/monitors/353925786): more than two `/get` error logs in five minutes. It includes all demo revisions. Intentional broken traffic can keep it Alert while the repair is healthy. Stop broken traffic or scope the review to the repair version; allow the window and evaluation delay before claiming recovery.
-- [Latency monitor 353926001](https://bang.datadoghq.com/monitors/353926001): service p95 request latency above 500 ms over five minutes. The simulated 60 ms catalog load is a teaching delay, not a production benchmark or SLO.
-- Verify traffic is still arriving. A quiet error monitor alone does not prove health. No external recipients are configured.
-
-MCP supplied the read investigation. This chat's connector lacks monitor/flag write actions; those resources were created through the authorized Datadog API. The core demo needs Datadog read access via `core`, `rum` and `apm`; GitHub access handles the PR. Optional monitor/flag writes require their own toolsets and permissions. Do not claim an unavailable live MCP write. GitHub access is separate.
-
-## Presenter preflight and cleanup
-
-Rehearse Antigravity generation once, review the plan policy, open the app/RUM/Replay/trace/log/PR tabs (the prepared error monitor is optional), and verify both URLs. Use prepared checkpoints if generation or deployment exceeds its timebox. The deck has spoken notes, actions, expected results, transitions and fallbacks on all 31 content slides.
-
-Runtime identity `snack-quest@mcse-sandbox.iam.gserviceaccount.com` reads only the dedicated telemetry secret; the administration key is not mounted or granted to runtime. After the workshop, reduce minimum instances/always-allocated CPU or remove the isolated service, and retire demo monitors/retention as appropriate. The current warm-instance setup incurs cloud cost.
+Reduce minimum instances/always-allocated CPU or remove the isolated Cloud Run demo and retire the workshop retention settings/alerts. The runtime reads only the telemetry API secret; the administration key is not mounted in the app.

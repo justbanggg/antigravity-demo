@@ -66,13 +66,11 @@ other services or environments. Tell me exactly which categories now fail.
 
 For a reliable stage transition, use `lab3-bug`. The requested intentional defect is already implemented there. It is a teaching artifact, never a production recommendation.
 
-## Fix session — two short prompts
+## Fix — two short prompts
 
-Core story: **reproduce → investigate → fix → verify**. Explain the user-visible failure before discussing its implementation. Keep release targeting and resource creation out of the main demo. Datadog reads plus a reviewed PR are enough to teach this workflow.
+Use `lab3-bug` for the intentional defect. Generate fresh traffic, review the diagnosis, then paste the repair prompt in the same conversation. Datadog needs read access through `core`, `rum`, `apm`; GitHub access is separate. No flag or monitor write permissions are needed.
 
-### 1. Investigate, then review the cause
-
-Generate fresh traffic: Savory works; Sweet and Drinks fail. Stay in the same conversation for the fix. The RUM app is **Snack Quest DevFest**, backend service `snack-quest`, environment `devfest`. Give the request ID from the error panel if the agent needs a more precise starting point.
+### 1. Investigate
 
 ```text
 In Snack Quest, Savory works but Sweet and Drinks fail.
@@ -82,11 +80,9 @@ Compare it with a working Savory request.
 Explain the cause with evidence links. Do not edit yet.
 ```
 
-Follow one evidence link before accepting the diagnosis. Compare a working Savory request and two distinct failed category traces. RUM shows the user impact, APM shows the failing operation, and the log gives the error details. A cache is a saved copy; the bug assumes every category has already been loaded.
+Copy the request ID from the error panel if the agent needs a precise starting point. Open one returned evidence link and review the cause before proceeding.
 
-### 2. Fix, verify and open a PR
-
-Start from `lab3-bug` when rehearsing the intentional defect. Review the diagnosis above before pasting:
+### 2. Make a tested fix
 
 ```text
 Fix the /get category errors using the diagnosis above.
@@ -97,42 +93,28 @@ Open a PR explaining the cause, change and test results.
 Wait for my review before merging or deploying.
 ```
 
-Review a regression test that fails on the bug and passes on the correction. Check the first request to an unloaded category, repeated requests, all four filters and a new successful trace/log pair. Tests should verify correct snack results and preserve existing assertions. Use the working checkpoint if the live run exceeds the timebox; its ordinary browser path is the safe baseline, so browser success alone does not prove the optimized cache path was exercised.
+PR #1 now matches this direct repair. Only `src/catalog.cjs`, `test/cache.test.cjs` and `test/cold-cache.test.cjs` differ from the bug branch. The regression fails with 500 on the bug; all 10 repair tests pass. The working preview runs the repaired cache directly. For browser verification, the prepared fixture has six cards: 3 Savory, 2 Sweet and 1 Drink. The fresh Build prompt uses nine generated-photo items; do not confuse those two fixtures.
 
-The prepared **PR #1 is an older advanced example** with a Datadog flag. For the core session, review only its catalog correction and regression tests. Do not describe it as output from this new simpler prompt. The live prompt can prepare a plain fix PR without a flag.
+### Optional: show one prepared error alert
 
-### Optional closing discussion — one error alert
-
-Show the existing `/get` error monitor; skip live monitor creation and latency thresholds. It counts more than two `/get` errors in five minutes and includes intentional bug traffic as well as repair traffic. It may remain Alert while the repair works. Check repair-version evidence and active traffic; do not use an overall monitor state as proof that the repair succeeded.
-
-Feature flags are optional advanced material: a runtime switch for gradual rollout. They are useful when releasing a change to selected traffic, but unnecessary for understanding this bug. The prepared implementation remains available below for Q&A; skip it in the main 60-minute session.
-
-## Optional advanced follow-up — gradual rollout
-
-```text
-Make a PR to fix the /get optimization but gate it under a Datadog feature
-flag and create a monitor to make sure that the fix does not break the service.
-
-Use justbanggg/antigravity-demo and the lab3-bug base. Use Boolean flag key
-get-optimization-v2 in devfest with Server distribution. False, missing,
-not-ready or failed evaluation must select the known-good uncached baseline.
-True selects the repaired cache, including cold-cache fallback. Never ship
-the known-broken cache as the flag-off path. Start with only the synthetic
-canary cohort enabled. Add failing regression tests for every valid cold
-category, warm hits, response equality, flag off and unavailable. Preserve
-existing assertions. Run all tests and verify the browser.
-Through Datadog MCP, validate then create a scoped /get error monitor and
-latency guardrail, with a traffic/no-data check. Discover actual tools and
-fields first. Check for an existing matching demo monitor before creating.
-Keep notifications inside the demo unless I supply a recipient. Put the
-monitor IDs, live evidence, flag behavior and rollback steps in the PR.
-Open the PR without merging. Do not deploy or enable the repair before review.
-```
+Monitor 353925786 watches `/get` errors on `@demo_state:repair`. Deliberate broken traffic is excluded. Its threshold is more than 2 error logs in 5 minutes; check successful traffic too. Skip live alert creation and the older latency monitor.
 
 ## Capture the lesson
 
 ```text
 /learn Propose one short project rule: verify the first request to an unloaded
-category and repeat requests after cache changes. Keep detailed steps in the
+category and repeated requests after cache changes. Put detailed steps in the
 verification skill. Show me the proposed diff before saving.
 ```
+
+## Optional Antigravity example — /swarm
+
+Use it for independent tasks with clear file ownership and a verifier. Preview workers consume more quota; keep the small cache repair single-agent.
+
+```text
+/swarm Improve Snack Quest: one worker owns public/ for mobile layout;
+another owns test/ for API checks. Keep file ownership separate. Have a verifier
+run tests and browser checks. Report evidence before completion.
+```
+
+Sources: [Swarm](https://antigravity.google/docs/swarm/), [artifacts](https://antigravity.google/docs/artifacts/), [browser tools](https://antigravity.google/docs/browser/), [MCP Apps](https://antigravity.google/docs/mcp-apps/).
