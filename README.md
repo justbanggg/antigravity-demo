@@ -88,7 +88,7 @@ Official docs checked December 13, 2026:
 
 The app self-hosts the pinned Datadog Browser RUM SDK. Set `DD_RUM_APPLICATION_ID` and the **public browser client token** `DD_RUM_CLIENT_TOKEN` to enable it. These values are different from `DD_API_KEY` and the administration application key, which never belong in browser code. Without RUM configuration the app still runs.
 
-The browser service is `snack-quest-web`; backend service is `snack-quest`, both in `devfest` with the deployment commit version. Only same-origin `/get` requests receive tracing headers. RUM records views, button interactions, fetch resources and handled selection errors. Session Replay is disabled, inputs are masked, and the app sends no named user identity. The demo uses 100% session/trace sampling for its small traffic volume.
+The browser service is `snack-quest-web`; backend service is `snack-quest`, both in `devfest` with the deployment commit version. Only same-origin `/get` requests receive tracing headers. RUM records views, button interactions, fetch resources and handled selection errors. Session Replay is enabled for 100% of sampled demo sessions, inputs are masked, and the app sends no named user identity. The demo uses 100% session/trace sampling for its small traffic volume.
 
 In RUM Explorer, find the failed `/get?category=sweet` resource, open its APM trace, then inspect the correlated backend log. Use the resource's actual trace ID; a matching timestamp alone does not prove correlation. A handled HTTP 500 appears as a failed resource and a reported error, not an uncaught JavaScript crash. RUM cannot link the initial HTML document to a backend trace; demonstrate a fetch made after SDK initialization.
 
