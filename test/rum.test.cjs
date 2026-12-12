@@ -1,0 +1,20 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const {browserConfigScript}=require('../src/rum.cjs');
+test('RUM is optional, exposes only public configuration, and traces only this origin /get',()=>{
+  assert.match(browserConfigScript({}),/not configured/);
+  let config;
+  const window={location:{href:'https://snacks.example/',origin:'https://snacks.example'},DD_RUM:{init:c=>{config=c;},setGlobalContextProperty:()=>{}}};
+  const script=browserConfigScript({DD_RUM_APPLICATION_ID:'demo-id',DD_RUM_CLIENT_TOKEN:'public-token',DD_API_KEY:'server-only-sentinel',DD_APPLICATION_KEY:'admin-only-sentinel'});
+  assert.ok(!script.includes('server-only-sentinel')&&!script.includes('admin-only-sentinel'));
+  vm.runInNewContext(script,{window,URL});
+  const match=config.allowedTracingUrls[0].match;
+  assert.equal(match('/get?category=sweet'),true);
+  assert.equal(match('https://snacks.example/get?category=savory'),true);
+  assert.equal(match('https://snacks.example.evil/get'),false);
+  assert.equal(match('https://external.example/get'),false);
+  assert.equal(match('/rum-config.js'),false);
+  assert.equal(config.sessionReplaySampleRate,0);
+  assert.equal(config.traceSampleRate,100);
+});
