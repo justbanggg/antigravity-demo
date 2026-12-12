@@ -66,6 +66,6 @@ MCP supplied the read investigation. This chat's connector lacks monitor/flag wr
 
 ## Presenter preflight and cleanup
 
-Rehearse Antigravity generation once, review the plan policy, open the app/RUM/Replay/trace/log/PR/monitor tabs, and verify both URLs. Use prepared checkpoints if generation or deployment exceeds its timebox. The deck has spoken notes, actions, expected results, transitions and fallbacks on all 27 slides.
+Rehearse Antigravity generation once, review the plan policy, open the app/RUM/Replay/trace/log/PR/monitor tabs, and verify both URLs. Use prepared checkpoints if generation or deployment exceeds its timebox. The deck has spoken notes, actions, expected results, transitions and fallbacks on all 30 slides.
 
 Runtime identity `snack-quest@mcse-sandbox.iam.gserviceaccount.com` reads only the dedicated telemetry secret; the administration key is not mounted or granted to runtime. After the workshop, reduce minimum instances/always-allocated CPU or remove the isolated service, and retire demo monitors/retention as appropriate. The current warm-instance setup incurs cloud cost.
