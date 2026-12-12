@@ -1,0 +1,23 @@
+{
+  "apm": {
+    "filter_id": "qBJNn1KYTWGewlY2qg3yTQ",
+    "name": "DevFest Snack Quest demo",
+    "enabled": true,
+    "execution_order": 1,
+    "query": "(service:snack-quest OR service:snack-quest-web) env:devfest",
+    "span_retention_rate": 1.0,
+    "trace_retention_rate": 1.0
+  },
+  "rum": {
+    "application_id": "86367e39-c320-4389-be58-972ccdd108de",
+    "filter_ids": [
+      "default_errors",
+      "default_sessions"
+    ],
+    "cross_product_sampling": {
+      "trace_enabled": true,
+      "trace_sample_rate": 100
+    }
+  },
+  "scope": "Small synthetic DevFest demo. Reduce after event."
+}
