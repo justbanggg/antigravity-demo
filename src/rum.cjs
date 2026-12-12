@@ -10,7 +10,7 @@ function browserConfigScript(env = process.env) {
     traceContextInjection: 'sampled', trackResources: true,
     trackUserInteractions: true, trackLongTasks: true, defaultPrivacyLevel: 'mask-user-input'
   };
-  return `if (window.DD_RUM) { window.DD_RUM.init(Object.assign(${JSON.stringify(config)}, {
+  return `window.SNACK_RUM_ENABLED = true; if (window.DD_RUM) { window.DD_RUM.init(Object.assign(${JSON.stringify(config)}, {
     allowedTracingUrls: [{ match: function (url) {
       try { var target = new URL(url, window.location.href);
         return target.origin === window.location.origin && target.pathname === '/get';
