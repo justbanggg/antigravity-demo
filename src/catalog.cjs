@@ -12,13 +12,11 @@ async function baseline(category) {
   const all=await loadCatalog();return all.filter(s=>category==='all'||s.category===category).map(s=>({...s}));
 }
 async function cached(category) {
-  return tracer.trace('catalog.cache',{tags:{'cache.hit':cache.has(category)}},()=>{
-    // Lab regression: assumes every category was prewarmed.
+  return tracer.trace('catalog.cache',{tags:{'cache.hit':cache.has(category)}},async()=>{
+    // The first request for a category must load it before reading the cache.
     if (!cache.has(category)) {
-      const error = new Error(`CATALOG_CACHE_MISS: /get category=${category} requested an entry that was never loaded`);
-      error.name = 'CatalogCacheMissError';
-      error.code = 'CATALOG_CACHE_MISS';
-      throw error;
+      const all=await loadCatalog();
+      cache.set(category,all.filter(s=>category==='all'||s.category===category));
     }
     return cache.get(category).map(s=>({...s}));
   });
