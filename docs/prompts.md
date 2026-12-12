@@ -21,7 +21,7 @@ reload, and report the evidence and any remaining failures.
 
 Ask the audience what the agent should clarify. Suggested decision: should Surprise me select a random item within the active category? Yes. Comment on the plan if it proposes a database or puts a server key in browser code.
 
-## Ship and connect — 9-minute session
+## Ship and connect — 7-minute session
 
 ```text
 /plan
