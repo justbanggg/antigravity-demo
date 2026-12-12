@@ -66,22 +66,48 @@ other services or environments. Tell me exactly which categories now fail.
 
 For a reliable stage transition, use `lab3-bug`. The requested intentional defect is already implemented there. It is a teaching artifact, never a production recommendation.
 
-## Diagnose with Datadog MCP
+## Fix session — two short prompts
+
+Core story: **reproduce → investigate → fix → verify**. Explain the user-visible failure before discussing its implementation. Keep release targeting and resource creation out of the main demo. Datadog reads plus a reviewed PR are enough to teach this workflow.
+
+### 1. Investigate, then review the cause
+
+Generate fresh traffic: Savory works; Sweet and Drinks fail. Stay in the same conversation for the fix. The RUM app is **Snack Quest DevFest**, backend service `snack-quest`, environment `devfest`. Give the request ID from the error panel if the agent needs a more precise starting point.
 
 ```text
-Use Datadog MCP for Snack Quest in devfest during the last 15 minutes.
-Start with a failed RUM /get resource in application 86367e39-c320-4389-be58-972ccdd108de.
-Follow its trace ID into backend APM and the matching log. Verify the browser
-span ID equals the backend parent ID, and match the log's trace/request IDs.
-Compare healthy Savory and two failing cold categories. Inspect root request
-and cache spans, error code CATALOG_CACHE_MISS, error stack and source line.
-Return linked RUM event, Replay session, trace and log evidence, exact IDs,
-versions and time window. Use aggregates for totals and trace samples to
-explain individual requests. Separate observations from hypotheses. Explain
-the cause before editing. Do not expose secrets or unrelated telemetry.
+In Snack Quest, Savory works but Sweet and Drinks fail.
+Use Datadog MCP in devfest for the last 15 minutes.
+Follow a failed browser request to its trace and log.
+Compare it with a working Savory request.
+Explain the cause with evidence links. Do not edit yet.
 ```
 
-## Fix with a PR, Datadog flag and monitors
+Follow one evidence link before accepting the diagnosis. Compare a working Savory request and two distinct failed category traces. RUM shows the user impact, APM shows the failing operation, and the log gives the error details. A cache is a saved copy; the bug assumes every category has already been loaded.
+
+### 2. Fix, verify and open a PR
+
+Start from `lab3-bug` when rehearsing the intentional defect. Review the diagnosis above before pasting:
+
+```text
+Fix the /get category errors using the diagnosis above.
+Add a test that reproduces the failure.
+Make the smallest fix and run all tests.
+Check all four filters in the browser.
+Open a PR explaining the cause, change and test results.
+Wait for my review before merging or deploying.
+```
+
+Review a regression test that fails on the bug and passes on the correction. Check the first request to an unloaded category, repeated requests, all four filters and a new successful trace/log pair. Tests should verify correct snack results and preserve existing assertions. Use the working checkpoint if the live run exceeds the timebox; its ordinary browser path is the safe baseline, so browser success alone does not prove the optimized cache path was exercised.
+
+The prepared **PR #1 is an older advanced example** with a Datadog flag. For the core session, review only its catalog correction and regression tests. Do not describe it as output from this new simpler prompt. The live prompt can prepare a plain fix PR without a flag.
+
+### Optional closing discussion — one error alert
+
+Show the existing `/get` error monitor; skip live monitor creation and latency thresholds. It counts more than two `/get` errors in five minutes and includes intentional bug traffic as well as repair traffic. It may remain Alert while the repair works. Check repair-version evidence and active traffic; do not use an overall monitor state as proof that the repair succeeded.
+
+Feature flags are optional advanced material: a runtime switch for gradual rollout. They are useful when releasing a change to selected traffic, but unnecessary for understanding this bug. The prepared implementation remains available below for Q&A; skip it in the main 60-minute session.
+
+## Optional advanced follow-up — gradual rollout
 
 ```text
 Make a PR to fix the /get optimization but gate it under a Datadog feature
@@ -106,7 +132,7 @@ Open the PR without merging. Do not deploy or enable the repair before review.
 ## Capture the lesson
 
 ```text
-/learn Always cover cold and warm cache paths. A feature flag's off and
-unavailable states must select a known-good implementation. Propose a lean
-project rule or update the existing verification skill for my review.
+/learn Propose one short project rule: verify the first request to an unloaded
+category and repeat requests after cache changes. Keep detailed steps in the
+verification skill. Show me the proposed diff before saving.
 ```
