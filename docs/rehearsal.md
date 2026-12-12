@@ -13,7 +13,13 @@
 
 Cloud Run service `snack-quest`, project `mcse-sandbox`, region `asia-southeast1`. Main traffic remains on broken revision `snack-quest-00012-rol`, version `2f63938`. The repair tag serves `snack-quest-00017-kim`, application version `bef1c2b`, with `DEMO_STATE=repair` and `DD_FEATURE_FLAGS_ENABLED=false`. Later repository commits update handoff and default environment settings only. The PR stays open and unmerged; the preview is a prepared demonstration deployment.
 
-## Five-minute rehearsal
+## Start a fresh Antigravity Fix conversation
++
++The existing “Snack Quest Datadog Troubleshooting” conversation contains an older flag-based analysis and old deployment revision. Its Datadog MCP App view rendered successfully during this preflight, so the connection and interactive view are already working. Start a fresh conversation for the revised flow.
++
++A local checkout is prepared at `/Users/bang.truong/Documents/Codex/2026-12-13/https-docs-google-com-presentation-d-3/outputs/snack-quest-live-demo` on branch `live-demo-start`, based on the current `lab3-bug`. Dependencies are installed. The four warm-path checks pass, while a new cold-category regression fails as expected. Open that folder in Antigravity for the Fix lab; keep the generated Build app as a separate project. Tell the agent to use `justbanggg/antigravity-demo`, base `lab3-bug`, and inspect/update the existing prepared PR #1 if appropriate rather than duplicating it. Then use the two short prompts. Do not promote the main URL automatically.
++
++## Five-minute rehearsal
 
 1. Open the working URL. Click All snacks, Savory, Sweet and Drinks, then Surprise me. The prepared emoji fixture has six cards (3/2/1 by category); the fresh Build prompt requests a different nine-item photo fixture.
 2. Switch to the main URL. All fails immediately; Savory works; Sweet and Drinks fail with `CATALOG_CACHE_MISS` and request IDs.
